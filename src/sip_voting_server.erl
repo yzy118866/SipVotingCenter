@@ -57,7 +57,7 @@ parse_vote(Body) ->
         _:_ -> error
     end.
 
-process_vote(_Req, Id, Vote) ->
+process_vote(Req, Id, Vote) ->
     #{vote_options := VoteOptions, participant_mask := ParticipantMask} = nkserver:get(?MODULE, config),
     case lists:member(Vote, VoteOptions) of
         false ->
@@ -69,7 +69,10 @@ process_vote(_Req, Id, Vote) ->
                     sip_voting_db:log_error(403),
                     {reply, {403, [{add, "x-voting-error-reason", "Invalid Participant ID"}]}};
                 true ->
-                    case sip_voting_db:add_vote(Id, Vote) of
+                    {ok, [From]} = nksip_request:header(<<"from">>, Req),
+                    [{_Scheme, User, _Domain}] = nksip_parse:aors(From),
+                    Participant = binary_to_list(User),
+                    case sip_voting_db:add_vote(Participant, Vote) of
                         {ok, vote_accepted} ->
                             {reply, {200, [{add, "x-voting-status", "accepted"}]}};
                         {error, duplicate_vote} ->
