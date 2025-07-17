@@ -1,6 +1,7 @@
 -module(sip_voting_server).
 
 -export([sip_message/2, srv_init/2, srv_handle_call/3]).
+-export([write_report/0]).
 
 -include_lib("nkserver/include/nkserver_module.hrl").
 
@@ -94,16 +95,13 @@ match_mask(Id, Mask) ->
 write_report() ->
     #{report_file := File} = nkserver:get(?MODULE, config),
     case sip_voting_report:generate_report(File) of
+        ok -> ok;
         {error, Reason} ->
-            error_logger:error_msg("Failed to generate report: ~p~n", [Reason]);
-        ReportContent ->
-            sip_voting_report:write_report(File, ReportContent)
+            error_logger:error_msg("Failed to generate report: ~p~n", [Reason]),
+            {error, Reason}
     end.
 
 get_results() ->
-    case {sip_voting_db:get_all_votes(), sip_voting_db:get_all_errors()} of
-        {{atomic, Votes}, {atomic, Errors}} ->
-            #{votes => Votes, errors => Errors};
-        _ ->
-            #{votes => [], errors => []}
-    end.
+    Votes = sip_voting_db:get_all_votes(),
+    Errors = sip_voting_db:get_all_errors(),
+    #{votes => Votes, errors => Errors}.

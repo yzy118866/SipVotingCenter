@@ -120,9 +120,9 @@ get_all_errors() ->
 
 get_all_votes() ->
     F = fun() ->
-        mnesia:foldl(fun(#vote{user_id=Id}, Acc) ->
-            [Id | Acc]
-        end, [], vote)
+        mnesia:foldl(fun(#vote{user_id = Id}, Acc) ->
+                [Id | Acc]
+            end, [], vote)
     end,
     mnesia:activity(transaction, F).
 

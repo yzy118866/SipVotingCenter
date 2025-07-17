@@ -2,17 +2,15 @@
 
 -export([generate_report/1, write_report/2]).
 
-generate_report(_ReportFile) ->
-    case {sip_voting_db:get_all_votes(), sip_voting_db:get_all_errors()} of
-        {{atomic, Votes}, {atomic, Errors}} ->
-            Timestamp = httpd_util:rfc1123_date(),
-            VoteStr = format_votes(Votes),
-            ErrorStr = format_errors(Errors),
-            io_lib:format("[~s] Votes: ~s~n[~s] Errors: ~s~n", 
-                         [Timestamp, VoteStr, Timestamp, ErrorStr]);
-        _ ->
-            {error, cannot_generate_report}
-    end.
+generate_report(ReportFile) ->
+    Votes = sip_voting_db:get_all_voters(),
+    Errors = sip_voting_db:get_all_errors(),
+    Timestamp = httpd_util:rfc1123_date(),
+    VoteStr = format_votes(Votes),
+    ErrorStr = format_errors(Errors),
+    ReportContent = io_lib:format("[~s] Votes: ~s~n[~s] Errors: ~s~n", 
+                                [Timestamp, VoteStr, Timestamp, ErrorStr]),
+    write_report(ReportFile, ReportContent).
 
 write_report(ReportFile, ReportContent) ->
     file:write_file(ReportFile, ReportContent).

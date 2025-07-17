@@ -17,13 +17,13 @@ rpc:multicall(Nodes, application, ensure_all_started, [sip_voting_app]).
 sip_voting_client:send_vote(sip_voting_client, "sip:172.20.0.2:5060", "4805#Nsk", [{get_meta, [<<"x-voting-status">>, <<"x-voting-error-reason">>]}]).
 
 Валидный голос от sip_voting_client2:
-sip_voting_client2:send_vote(sip_voting_client2, "sip:172.20.0.2:5060", "4806#Msk", [{get_meta, [<<"x-voting-status">>, <<"x-voting-error-reason">>]}]).
+sip_voting_client2:send_vote(sip_voting_client2, "sip:172.20.0.2:5060", "4805#Msk", [{get_meta, [<<"x-voting-status">>, <<"x-voting-error-reason">>]}]).
 
 Повторный голос от sip_voting_client2:
-sip_voting_client2:send_vote(sip_voting_client2, "sip:172.20.0.2:5060", "4806#Spb", [{get_meta, [<<"x-voting-error-reason">>]}]).
+sip_voting_client2:send_vote(sip_voting_client2, "sip:172.20.0.2:5060", "4805#Spb", [{get_meta, [<<"x-voting-error-reason">>]}]).
 
 Невалидный голос от sip_voting_client2:
-sip_voting_client2:send_vote(sip_voting_client2, "sip:172.20.0.2:5060", "4807#Invalid", [{get_meta, [<<"x-voting-error-reason">>]}]).
+sip_voting_client2:send_vote(sip_voting_client2, "sip:172.20.0.2:5060", "4805#Invalid", [{get_meta, [<<"x-voting-error-reason">>]}]).
 
 Невалидный ID от sip_voting_client2:
 sip_voting_client2:send_vote(sip_voting_client2, "sip:172.20.0.2:5060", "5807#Nsk", [{get_meta, [<<"x-voting-error-reason">>]}]).
@@ -31,7 +31,8 @@ sip_voting_client2:send_vote(sip_voting_client2, "sip:172.20.0.2:5060", "5807#Ns
 Пустое сообщение от sip_voting_client2:
 {ok, 400, [{<<"x-voting-error-reason">>, [<<"Empty Message Body">>]}]}
 
-
+# генерация репорта
+sip_voting_server:write_report().
 
 Проверка файла отчета:
 docker exec <container_id> cat /app/voting_report.txt

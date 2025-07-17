@@ -1,6 +1,6 @@
 -module(sip_voting_client).
 
--export([send_vote/3, send_vote/4, sip_options/2]).
+-export([send_vote/3, send_vote/4]).
 
 -include_lib("nkserver/include/nkserver_module.hrl").
 
