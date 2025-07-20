@@ -36,9 +36,9 @@ sip_authorize(Auth, Req, _Call) ->
             ok;
         false ->
             case nklib_util:get_value({digest, <<"nksip">>}, Auth) of
-                true -> ok; 
-                false -> forbidden; 
-                undefined -> {proxy_authenticate, <<"nksip">>} 
+                true -> ok;
+                false -> forbidden;
+                undefined -> {proxy_authenticate, <<"nksip">>}
             end
     end.
 
