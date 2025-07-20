@@ -52,11 +52,11 @@ get_vote(User_id) ->
 add_vote(User_id, Option) ->
     F = fun() ->
         case mnesia:read(vote, User_id) of
-            [] -> 
+            [] ->
                 mnesia:write(#vote{user_id = User_id, option = Option}),
                 increment_vote_count(Option),
                 {ok, vote_accepted};
-            [_] -> 
+            [_] ->
                 {error, duplicate_vote}
         end
     end,
@@ -131,7 +131,7 @@ clear_data() ->
         mnesia:clear_table(vote),
         mnesia:clear_table(vote_count),
         mnesia:clear_table(error_count),
-        lists:foreach(fun(Code) -> 
+        lists:foreach(fun(Code) ->
             mnesia:write(#error_count{code=Code, count=0})
         end, [400, 404, 403, 483])
     end,

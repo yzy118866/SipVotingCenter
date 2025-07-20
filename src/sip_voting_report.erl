@@ -8,7 +8,7 @@ generate_report(ReportFile) ->
     Timestamp = httpd_util:rfc1123_date(),
     VoteStr = format_votes(Votes),
     ErrorStr = format_errors(Errors),
-    ReportContent = io_lib:format("[~s] Votes: ~s~n[~s] Errors: ~s~n", 
+    ReportContent = io_lib:format("[~s] Votes: ~s~n[~s] Errors: ~s~n",
                                 [Timestamp, VoteStr, Timestamp, ErrorStr]),
     write_report(ReportFile, ReportContent).
 
