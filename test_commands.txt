@@ -10,28 +10,28 @@ docker build -t sip_voting_app .
 sip_voting_db:install().
 sip_voting_app:start().
 
-Регистрация sip_voting_client:
-sip_voting_client:register_user("sip:172.20.0.2:5060").
+Регистрация sip_voting_client_1:
+sip_voting_client:register_user(sip_voting_client_1, "sip:172.20.0.3:5060").
 
-Регистрация sip_voting_client2:
-sip_voting_client2:register_user("sip:172.20.0.2:5060").
+Регистрация sip_voting_client_2:
+sip_voting_client:register_user(sip_voting_client_2, "sip:172.20.0.2:5060").
 
-Валидный голос от sip_voting_client:
-sip_voting_client:send_vote(sip_voting_client, "sip:172.20.0.2:5060", "4805#Nsk", [{get_meta, [<<"status">>, <<"error">>]}]).
+Валидный голос от sip_voting_client_1:
+sip_voting_client:send_vote(sip_voting_client_1, "sip:172.20.0.3:5060", "4805#Nsk", [{get_meta, [<<"status">>, <<"error">>]}]).
 
-Валидный голос от sip_voting_client2:
-sip_voting_client2:send_vote(sip_voting_client2, "sip:172.20.0.2:5060", "4805#Msk", [{get_meta, [<<"status">>, <<"error">>]}]).
+Валидный голос от sip_voting_client_2:
+sip_voting_client:send_vote(sip_voting_client_2, "sip:172.20.0.2:5060", "4805#Msk", [{get_meta, [<<"status">>, <<"error">>]}]).
 
-Повторный голос от sip_voting_client2:
-sip_voting_client2:send_vote(sip_voting_client2, "sip:172.20.0.2:5060", "4805#Spb", [{get_meta, [<<"error">>]}]).
+Повторный голос от sip_voting_client_2:
+sip_voting_client:send_vote(sip_voting_client_2, "sip:172.20.0.2:5060", "4805#Spb", [{get_meta, [<<"error">>]}]).
 
-Невалидный голос от sip_voting_client2:
-sip_voting_client2:send_vote(sip_voting_client2, "sip:172.20.0.2:5060", "4805#Invalid", [{get_meta, [<<"error">>]}]).
+Невалидный голос от sip_voting_client_2:
+sip_voting_client:send_vote(sip_voting_client_2, "sip:172.20.0.2:5060", "4805#Invalid", [{get_meta, [<<"error">>]}]).
 
-Невалидный ID от sip_voting_client2:
-sip_voting_client2:send_vote(sip_voting_client2, "sip:172.20.0.2:5060", "5807#Nsk", [{get_meta, [<<"error">>]}]).
+Невалидный ID от sip_voting_client_2:
+sip_voting_client:send_vote(sip_voting_client_2, "sip:172.20.0.2:5060", "5807#Nsk", [{get_meta, [<<"error">>]}]).
 
-Пустое сообщение от sip_voting_client2:
+Пустое сообщение от sip_voting_client_2:
 {ok, 400, [{<<"error">>, [<<"Empty Message Body">>]}]}
 
 # генерация репорта
