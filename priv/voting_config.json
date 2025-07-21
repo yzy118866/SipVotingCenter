@@ -1,0 +1,5 @@
+{
+  "vote_options": ["Msk", "Nsk", "Spb", "Ekt"],
+  "participant_mask": "4805",
+  "report_file": "/app/voting_report.txt"
+}
