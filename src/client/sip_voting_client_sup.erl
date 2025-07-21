@@ -4,9 +4,11 @@
 
 -export([start_link/0, init/1]).
 
+-spec start_link() -> {ok, pid()} | {error | term()}.
 start_link() ->
     supervisor:start_link({local, ?MODULE}, ?MODULE, []).
 
+-spec init(term()) -> {ok, {supervisor:sup_flags(), [supervisor:child_spec()]}}.
 init([]) ->
     ChildSpecs = [
         nksip:get_sup_spec(sip_voting_client_1, #{

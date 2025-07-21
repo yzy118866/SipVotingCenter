@@ -11,9 +11,11 @@ register_user(Uri) ->
     ]),
     {ok, Code, Meta}.
 
+-spec send_vote(binary() | string(), binary() | string()) -> {ok, integer(), list()}.
 send_vote(Uri, Vote) ->
     send_vote(sip_voting_client2, Uri, Vote, [{get_meta, [reason_phrase, <<"error">>]}]).
 
+-spec send_vote(atom(), binary() | string(), binary() | string(), list()) -> {ok, integer(), list()}.
 send_vote(SrvId, Uri, Vote, Options) ->
     VoteBin = case is_list(Vote) of
                   true -> list_to_binary(Vote);

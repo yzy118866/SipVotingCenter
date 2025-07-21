@@ -11,9 +11,11 @@ register_user(SrvId, Uri) ->
     ]),
     {ok, Code, Meta}.
 
+-spec send_vote(atom(), string() | binary(), binary() | string()) -> {ok, integer(), list()} | {error, term()}.
 send_vote(SrvId, Uri, Vote) ->
     send_vote(SrvId, Uri, Vote, [{get_meta, [reason_phrase]}]).
 
+-spec send_vote(atom(), string() | binary(), binary() | string(), list()) -> {ok, integer(), list()} | {error, term()}.
 send_vote(SrvId, Uri, Vote, Options) ->
     VoteBin = case is_list(Vote) of
                   true -> list_to_binary(Vote);

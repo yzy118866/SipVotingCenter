@@ -2,6 +2,13 @@
 
 -export([read_config/0]).
 
+-type config() :: #{
+    vote_options => [string()],
+    participant_mask => string(),
+    report_file => string()
+}.
+
+-spec read_config() -> {ok, config()} | {error, term()}.
 read_config() ->
     File = "priv/voting_config.json",
     case file:read_file(File) of

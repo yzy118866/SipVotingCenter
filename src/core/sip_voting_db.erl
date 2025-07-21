@@ -9,6 +9,12 @@
 -record(vote_count, {option, count}).
 -record(error_count, {code, count}).
 
+-type user_id() :: string().
+-type vote_option() :: string().
+-type error_code() :: 400 | 403 | 404| 483 | 500.
+-type vote_result() :: {ok, vote_accepted} | {error, duplicate_vote} | {aborted, term()}.
+
+-spec install() -> {[any()], [atom()]} | {error, term()}.
 install() ->
         Nodes = [node() | nodes()],
         ok = mnesia:create_schema(Nodes),
@@ -30,6 +36,7 @@ install() ->
 
         rpc:multicall(Nodes, application, stop, [mnesia]).
 
+-spec init_error_counts() -> ok | {error, term()}.
 init_error_counts() ->
     F = fun() ->
         lists:foreach(fun(Code) ->
@@ -41,6 +48,7 @@ init_error_counts() ->
     end,
     mnesia:activity(transaction, F).
 
+-spec get_vote(user_id()) -> vote_option() | undefined.
 get_vote(User_id) ->
     F = fun() ->
         case mnesia:read(vote, User_id) of
@@ -50,6 +58,7 @@ get_vote(User_id) ->
     end,
     mnesia:activity(transaction, F).
 
+-spec add_vote(user_id(), vote_option()) -> vote_result().
 add_vote(User_id, Option) ->
     F = fun() ->
         case mnesia:read(vote, User_id) of
@@ -63,6 +72,7 @@ add_vote(User_id, Option) ->
     end,
     mnesia:activity(transaction, F).
 
+-spec increment_vote_count(vote_option()) -> ok | {error, term()}.
 increment_vote_count(Option) ->
     F = fun() ->
         case mnesia:read(vote_count, Option) of
@@ -74,6 +84,7 @@ increment_vote_count(Option) ->
     end,
     mnesia:activity(transaction, F).
 
+-spec get_vote_count(vote_option()) -> integer().
 get_vote_count(Option) ->
     F = fun() ->
         case mnesia:read({vote_count, Option}) of
@@ -83,6 +94,7 @@ get_vote_count(Option) ->
     end,
     mnesia:activity(transaction, F).
 
+-spec log_error(error_code()) -> ok | {error, term()}.
 log_error(Code) ->
     F = fun() ->
         case mnesia:read({error_count, Code}) of
@@ -94,6 +106,7 @@ log_error(Code) ->
     end,
     mnesia:activity(transaction, F).
 
+-spec get_error_count(error_code()) -> integer().
 get_error_count(Code) ->
     F = fun() ->
         case mnesia:read({error_count, Code}) of
@@ -103,7 +116,8 @@ get_error_count(Code) ->
     end,
     mnesia:activity(transaction, F).
 
-get_all_voters() ->
+-spec get_all_votes() -> [{vote_option(), integer()}].
+get_all_votes() ->
     F = fun() ->
         mnesia:foldl(fun(#vote_count{option = O, count = C}, Acc) ->
             [{O, C} | Acc]
@@ -111,6 +125,7 @@ get_all_voters() ->
     end,
     mnesia:activity(transaction, F).
 
+-spec get_all_errors() -> [{error_code(), integer()}].
 get_all_errors() ->
     F = fun() ->
         mnesia:foldl(fun(#error_count{code=C, count=N}, Acc) ->
@@ -119,7 +134,8 @@ get_all_errors() ->
     end,
     mnesia:activity(transaction, F).
 
-get_all_votes() ->
+-spec get_all_voters() -> [user_id()].
+get_all_voters() ->
     F = fun() ->
         mnesia:foldl(fun(#vote{user_id = Id}, Acc) ->
                 [Id | Acc]
@@ -127,6 +143,7 @@ get_all_votes() ->
     end,
     mnesia:activity(transaction, F).
 
+-spec clear_data() -> ok | {error, term()}.
 clear_data() ->
     F = fun() ->
         mnesia:clear_table(vote),

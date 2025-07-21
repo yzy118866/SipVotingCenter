@@ -6,6 +6,7 @@
 
 -include_lib("nkserver/include/nkserver_module.hrl").
 
+-spec sip_message(nksip:request(), term()) -> {reply, {nksip:response_code(), nksip:headers()}}.
 sip_message(Req, _Call) ->
     {ok, Body} = nksip_request:body(Req),
     case Body of
@@ -22,11 +23,13 @@ sip_message(Req, _Call) ->
             end
     end.
 
+-spec sip_get_user_pass(binary(), binary(), term(), term()) -> binary() | false.
 sip_get_user_pass(_User, <<"nksip">>, _Req, _Call) ->
     <<"1234">>;
 sip_get_user_pass(_User, _Realm, _Req, _Call) ->
     false.
 
+-spec sip_authorize(nksip:auth(), nksip:request(), term()) -> ok | forbidden | {proxy_authenticate, binary()}.
 sip_authorize(Auth, Req, _Call) ->
     {ok, _Method} = nksip_request:method(Req),
     %lager:log(info, self(), "Request ~p auth data: ~p", [Method, Auth]),
@@ -42,6 +45,7 @@ sip_authorize(Auth, Req, _Call) ->
             end
     end.
 
+-spec srv_init(term(), term()) -> {ok, term()} | {stop, term()}.
 srv_init(_Service, State) ->
     sip_voting_db:init_error_counts(),
     case sip_voting_config:read_config() of
@@ -53,6 +57,7 @@ srv_init(_Service, State) ->
             {stop, {config_error, Reason}}
     end.
 
+-spec srv_handle_call(get_results | clear_data, term(), term(), term()) -> {reply, term(), term()}.
 srv_handle_call(get_results, _From, _Service, State) ->
     write_report(),
     Results = get_results(),
@@ -67,6 +72,7 @@ srv_handle_call(clear_data, _From, _Service, State) ->
             {reply, {error, Reason}, State}
     end.
 
+-spec parse_vote(binary()) -> {ok, string(), string()} | error.
 parse_vote(Body) ->
     try
         case binary:split(Body, <<"#">>) of
@@ -79,6 +85,7 @@ parse_vote(Body) ->
         _:_ -> error
     end.
 
+-spec process_vote(nksip:request(), string(), string()) -> {reply, {nksip:response_code(), nksip:headers()}}.
 process_vote(Req, Id, Vote) ->
     #{vote_options := VoteOptions, participant_mask := ParticipantMask} = nkserver:get(?MODULE, config),
     case lists:member(Vote, VoteOptions) of
@@ -107,12 +114,14 @@ process_vote(Req, Id, Vote) ->
             end
     end.
 
+-spec match_mask(string(), string()) -> boolean().
 match_mask(Id, Mask) ->
     case re:run(Id, "^" ++ re:replace(Mask, "\\*", ".*", [{return, list}]) ++ "$") of
         {match, _} -> true;
         nomatch -> false
     end.
 
+-spec write_report() -> ok | {error, term()}.
 write_report() ->
     #{report_file := File} = nkserver:get(?MODULE, config),
     case sip_voting_report:generate_report(File) of
@@ -122,6 +131,7 @@ write_report() ->
             {error, Reason}
     end.
 
+-spec get_results() -> #{votes => list(), errors => list()}.
 get_results() ->
     Votes = sip_voting_db:get_all_votes(),
     Errors = sip_voting_db:get_all_errors(),
