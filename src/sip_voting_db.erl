@@ -1,7 +1,7 @@
 -module(sip_voting_db).
 -include_lib("stdlib/include/ms_transform.hrl").
 
--export([install/1, init_error_counts/0]).
+-export([install/0, init_error_counts/0]).
 -export([add_vote/2, get_vote/1, increment_vote_count/1, get_vote_count/1, get_all_voters/0,
         log_error/1, get_error_count/1, get_all_votes/0, get_all_errors/0, clear_data/0]).
 
@@ -9,7 +9,8 @@
 -record(vote_count, {option, count}).
 -record(error_count, {code, count}).
 
-install(Nodes) ->
+install() ->
+        Nodes = [node() | nodes()],
         ok = mnesia:create_schema(Nodes),
 
         rpc:multicall(Nodes, application, start, [mnesia]),

@@ -6,11 +6,9 @@ erl -pa _build/default/lib/*/ebin -name sip3@172.20.0.4 -setcookie sip -config c
 # сборка образа
 docker build -t sip_voting_app .
 
-sip_voting_db:install([node() | nodes()]).
-
-# запустить на всех узлах зависимости
-Nodes = [node() | nodes()],
-rpc:multicall(Nodes, application, ensure_all_started, [sip_voting_app]).
+# Запуск:
+sip_voting_db:install().
+sip_voting_app:start().
 
 Регистрация sip_voting_client:
 sip_voting_client:register_user("sip:172.20.0.2:5060").

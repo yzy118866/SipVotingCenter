@@ -2,6 +2,7 @@
 -behaviour(application).
 
 -export([start/2, stop/1]).
+-export([start/0]).
 
 start(normal, _StartArgs) ->
     {ok, _} = application:ensure_all_started(lager),
@@ -20,3 +21,8 @@ stop(_State) ->
     nkservice:stop(sip_voting_client),
     nkservice:stop(sip_voting_client2),
     ok.
+
+%% API
+
+start() ->
+    rpc:multicall(application, ensure_all_started, [sip_voting_app]).
