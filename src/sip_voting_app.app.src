@@ -31,6 +31,7 @@
     cowlib,
     ranch,
     gun,
-    ssl_verify_fun]},
+    ssl_verify_fun,
+    meck]},
     {env, []}
 ]}.

@@ -1,7 +1,7 @@
 -module(sip_voting_db).
 -include_lib("stdlib/include/ms_transform.hrl").
 
--export([install/0, init_error_counts/0]).
+-export([install/0, init_error_counts/0, init/1, init_for_test/0]).
 -export([add_vote/2, get_vote/1, increment_vote_count/1, get_vote_count/1, get_all_voters/0,
         log_error/1, get_error_count/1, get_all_votes/0, get_all_errors/0, clear_data/0]).
 
@@ -14,12 +14,36 @@
 -type error_code() :: 400 | 403 | 404| 483 | 500.
 -type vote_result() :: {ok, vote_accepted} | {error, duplicate_vote} | {aborted, term()}.
 
--spec install() -> {[any()], [atom()]} | {error, term()}.
+%% Init func
+
+-spec install() -> [atom()] | {error, term()}.
 install() ->
         Nodes = [node() | nodes()],
         ok = mnesia:create_schema(Nodes),
+        init(Nodes).
 
-        rpc:multicall(Nodes, application, start, [mnesia]),
+-spec init_for_test() -> ok | {error, term()}.
+init_for_test() ->
+    application:start(mnesia),
+
+    mnesia:create_table(vote, [
+            {attributes, record_info(fields, vote)},
+            {disc_copies}
+        ]),
+        mnesia:create_table(vote_count, [
+            {attributes, record_info(fields, vote_count)},
+            {disc_copies}
+        ]),
+        mnesia:create_table(error_count, [
+            {attributes, record_info(fields, error_count)},
+            {disc_copies}
+        ]),
+
+    application:stop(mnesia).
+
+-spec init([node()]) -> {[term()], [node()]}.
+init(Nodes) ->
+    rpc:multicall(Nodes, application, start, [mnesia]),
 
         mnesia:create_table(vote, [
             {attributes, record_info(fields, vote)},
@@ -47,6 +71,8 @@ init_error_counts() ->
         end, [400, 404, 403, 483])
     end,
     mnesia:activity(transaction, F).
+
+%% Transaction func
 
 -spec get_vote(user_id()) -> vote_option() | undefined.
 get_vote(User_id) ->
