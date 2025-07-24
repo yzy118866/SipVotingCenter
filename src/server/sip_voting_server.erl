@@ -64,13 +64,9 @@ srv_handle_call(get_results, _From, _Service, State) ->
     {reply, {ok, Results}, State};
 
 srv_handle_call(clear_data, _From, _Service, State) ->
-    case sip_voting_db:clear_data() of
-        ok ->
-            write_report(),
-            {reply, ok, State};
-        {error, Reason} ->
-            {reply, {error, Reason}, State}
-    end.
+    ok = sip_voting_db:clear_data(),
+        write_report(),
+        {reply, ok, State}.
 
 -spec parse_vote(binary()) -> {ok, string(), string()} | error.
 parse_vote(Body) ->

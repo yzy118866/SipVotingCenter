@@ -4,6 +4,7 @@
 -export([install/0, init_error_counts/0, init/1, init_for_test/0]).
 -export([add_vote/2, get_vote/1, increment_vote_count/1, get_vote_count/1, get_all_voters/0,
         log_error/1, get_error_count/1, get_all_votes/0, get_all_errors/0, clear_data/0]).
+-export([init_for_tests/0]).
 
 -record(vote, {user_id, option}).
 -record(vote_count, {option, count}).
@@ -59,6 +60,24 @@ init(Nodes) ->
         ]),
 
         rpc:multicall(Nodes, application, stop, [mnesia]).
+
+-spec init_for_tests() -> ok.
+init_for_tests() ->
+    mnesia:create_schema([node()]),
+    mnesia:start(),
+    mnesia:create_table(vote, [
+        {attributes, record_info(fields, vote)},
+        {ram_copies, [node()]}
+    ]),
+    mnesia:create_table(vote_count, [
+            {attributes, record_info(fields, vote_count)},
+            {ram_copies, [node()]}
+    ]),
+    mnesia:create_table(error_count, [
+            {attributes, record_info(fields, error_count)},
+            {ram_copies, [node()]}
+    ]),
+    ok.
 
 -spec init_error_counts() -> ok | {error, term()}.
 init_error_counts() ->
@@ -171,12 +190,8 @@ get_all_voters() ->
 
 -spec clear_data() -> ok | {error, term()}.
 clear_data() ->
-    F = fun() ->
-        mnesia:clear_table(vote),
-        mnesia:clear_table(vote_count),
-        mnesia:clear_table(error_count),
-        lists:foreach(fun(Code) ->
-            mnesia:write(#error_count{code=Code, count=0})
-        end, [400, 404, 403, 483])
-    end,
-    mnesia:activity(transaction, F).
+    mnesia:clear_table(vote),
+    mnesia:clear_table(vote_count),
+    mnesia:clear_table(error_count),
+    [mnesia:dirty_write(#error_count{code=Code, count=0}) || Code <- [400, 404, 403, 483]],
+    ok.
