@@ -5,11 +5,19 @@
 
 -include_lib("nkserver/include/nkserver_module.hrl").
 
+-spec register_user(SrvId :: term(), Uri :: term()) ->
+    {ok, integer(), map()} | {async, reference()} | {error, term()} | {error, exception, term()}.
 register_user(SrvId, Uri) ->
-    {ok, Code, Meta} = nksip_uac:register(SrvId, Uri, [
+    try nksip_uac:register(SrvId, Uri, [
         {sip_pass, <<"1234">>}, contact, {meta, [reason_phrase]}
-    ]),
-    {ok, Code, Meta}.
+    ]) of
+        {ok, Code, Meta} -> {ok, Code, Meta};
+        {async, Handle} -> {async, Handle};
+        {error, Reason} -> {error, Reason}
+    catch
+        Exception ->
+            {error, {exception, Exception}}
+    end.
 
 -spec send_vote(atom(), string() | binary(), binary() | string()) -> {ok, integer(), list()} | {error, term()}.
 send_vote(SrvId, Uri, Vote) ->
