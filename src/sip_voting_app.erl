@@ -2,7 +2,7 @@
 -behaviour(application).
 
 -export([start/2, stop/1]).
--export([start/0]).
+-export([start/0, restart/0]).
 
 -spec start(normal | {takeover, node()}, term()) -> {ok, pid()} | {ok, pid(), term()} | {error, term()}.
 start(normal, _StartArgs) ->
@@ -32,4 +32,10 @@ stop(_State) ->
 
 -spec start() -> {[{node(), term()}], [node()]}.
 start() ->
+    rpc:multicall(application, ensure_all_started, [sip_voting_app]).
+
+-spec restart() -> {[{node(), term()}], [node()]}.
+restart() ->
+    mnesia:start(),
+    mnesia:change_config(extra_db_nodes, nodes()),
     rpc:multicall(application, ensure_all_started, [sip_voting_app]).

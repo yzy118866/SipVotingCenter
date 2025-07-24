@@ -1,93 +1,137 @@
-# SipVotingCenter
+# SipVotingCenter 🗳️
 
+[![Erlang/OTP](https://img.shields.io/badge/Erlang%2FOTP-25+-blue.svg)](https://www.erlang.org)
 
+Распределенная система голосования на базе Erlang/OTP с использованием:
+- NkSIP для SIP-коммуникаций
+- Mnesia для распределенного хранения данных
+- Lager для логирования
+- Docker для контейнеризации
 
-## Getting started
+## Архитектура 🏗️
 
-To make it easy for you to get started with GitLab, here's a list of recommended next steps.
+Система представляет собой кластер узлов Erlang с:
+- Автоматическим обнаружением и подключением узлов
+- Репликацией данных между узлами через Mnesia
+- Отказоустойчивостью и самовосстановлением
+- SIP-интерфейсом для взаимодействия
+- Поддержкой VoIP-клиента Twinkle
 
-Already a pro? Just edit this README.md and make it your own. Want to make it easy? [Use the template at the bottom](#editing-this-readme)!
+## Быстрый старт 🚀
 
-## Add your files
+### Предварительные требования
 
-- [ ] [Create](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#create-a-file) or [upload](https://docs.gitlab.com/ee/user/project/repository/web_editor.html#upload-a-file) files
-- [ ] [Add files using the command line](https://docs.gitlab.com/topics/git/add_files/#add-files-to-a-git-repository) or push an existing Git repository with the following command:
+- OS: Linux (рекомендуется Ubuntu 20.04+)
+- Docker 20.10+
+- Установленный Erlang/OTP 21+
+- Для production: кластер серверов с статическими IP
+
+### Настройка окружения
+
+1. В env на каждом узле:
+
+NODE_IP=                                            # ip вашей машины
+NODE_NAME=                                          # имя вашего узла (atom)
+ERLANG_COOKIE=                                      # cookie для узлов (atom), у всех узлов должен быть одинаковым!
+MASTER_NODE=                                        # адрес главного узла, указывайте в одинарных ковычках ''
+OTHER_NODES=                                        # резервные узлы, указывайте в одинарных ковычках каждый узел ''
+SYNC_NODES=                                         # все подключенные узлы, кроме вашего NODE_IP
+
+# пример правильной конфигурации:
+
+# NODE_IP=172.20.0.2
+# NODE_NAME=sip1
+# ERLANG_COOKIE=sip
+# MASTER_NODE='sip1@172.20.0.2'
+# OTHER_NODES='sip2@172.20.0.3', 'sip3@172.20.0.4'
+# SYNC_NODES='sip2@172.20.0.3', 'sip3@172.20.0.4'
+
+По окончанию настройки переименуйте из env в .env
+
+2. Настройте параметры голосования в priv/voting_config.json:
+
+# пример правильной конфигурации:
+
+{
+  "vote_options": ["Msk", "Nsk", "Spb", "Ekt"],     # варианты голосования
+  "participant_mask": "4805",                       # маска
+  "report_file": "/app/voting_report.txt"           # путь для файла с результатами голосования (рекомендуется оставить по умолчанию)
+}
+
+3. Настройте фаервол на каждой машине для корректного соединения erlang узлов:
+
+sudo ufw allow 4369/tcp                             # разрешить EPMD порт
+sudo ufw allow 9000:9100/tcp                        # разрешить диапазон портов Erlang
+
+## Запуск системы 🚀
+
+В директории проекта:
+
+1. make build        # сборка docker образа (единожды)
+2. make container    # запуск контейнера
+3. make config       # инициализация конфигурации (внутри контейнера)
+4. make shell        # запуск erlang оболочки (внутри контейнера)
+
+### Eshell
+```erlang
+%% Перед запуском убедитесь, что запустили оболочки на всех узлах кластера и они подключены между собой
+
+1. nodes().                     %% проверить подключенные узлы
+2. sip_voting_db:install().     %% инициализировать БД (выполнять на master-узле)
+3. sip_voting_app:start().      %% запуск приложения
+
+%% В случае падении одного из узлов
+
+sip_voting_app:restart().       %% перезапустить приложение (при восстановлении узла)
 
 ```
-cd existing_repo
-git remote add origin https://study-git.eltex-co.ru/2025-july/sipvotingcenter.git
-git branch -M main
-git push -uf origin main
+
+## Работа с SIP Voting System - Команды для тестирования
+
+### Регистрация клиентов 📝
+```erlang
+%% Регистрация первого клиента (замените на свой ip):
+sip_voting_client:register_user(sip_voting_client_1, "sip:172.20.0.2:5060").
+
+%% Регистрация второго клиента (замените на свой ip):
+sip_voting_client:register_user(sip_voting_client_2, "sip:172.20.0.2:5060").
+
 ```
 
-## Integrate with your tools
+### Тестирование голосования 🗳️
+```erlang
+%% Валидный голос от клиента 1 (замените на свой ip):
+sip_voting_client:send_vote(sip_voting_client_1, "sip:172.20.0.2:5060", "4805#Nsk", [{get_meta, [<<"status">>, <<"error">>]}]).
 
-- [ ] [Set up project integrations](https://study-git.eltex-co.ru/2025-july/sipvotingcenter/-/settings/integrations)
+%% Валидный голос от клиента 2 (замените на свой ip):
+sip_voting_client:send_vote(sip_voting_client_2, "sip:172.20.0.2:5060", "4805#Msk", [{get_meta, [<<"status">>, <<"error">>]}]).
 
-## Collaborate with your team
+%% Повторный голос от sip_voting_client_2 (замените на свой ip):
+sip_voting_client:send_vote(sip_voting_client_2, "sip:172.20.0.2:5060", "4805#Spb", [{get_meta, [<<"error">>]}]).
 
-- [ ] [Invite team members and collaborators](https://docs.gitlab.com/ee/user/project/members/)
-- [ ] [Create a new merge request](https://docs.gitlab.com/ee/user/project/merge_requests/creating_merge_requests.html)
-- [ ] [Automatically close issues from merge requests](https://docs.gitlab.com/ee/user/project/issues/managing_issues.html#closing-issues-automatically)
-- [ ] [Enable merge request approvals](https://docs.gitlab.com/ee/user/project/merge_requests/approvals/)
-- [ ] [Set auto-merge](https://docs.gitlab.com/user/project/merge_requests/auto_merge/)
+%% Невалидный голос от sip_voting_client_2 (замените на свой ip):
+sip_voting_client:send_vote(sip_voting_client_2, "sip:172.20.0.2:5060", "4805#Invalid", [{get_meta, [<<"error">>]}]).
 
-## Test and Deploy
+%% Невалидный ID от sip_voting_client_2 (замените на свой ip):
+sip_voting_client:send_vote(sip_voting_client_2, "sip:172.20.0.2:5060", "5807#Nsk", [{get_meta, [<<"error">>]}]).
 
-Use the built-in continuous integration in GitLab.
+%% Пустое сообщение от sip_voting_client_2:
+{ok, 400, [{<<"error">>, [<<"Empty Message Body">>]}]}
 
-- [ ] [Get started with GitLab CI/CD](https://docs.gitlab.com/ee/ci/quick_start/)
-- [ ] [Analyze your code for known vulnerabilities with Static Application Security Testing (SAST)](https://docs.gitlab.com/ee/user/application_security/sast/)
-- [ ] [Deploy to Kubernetes, Amazon EC2, or Amazon ECS using Auto Deploy](https://docs.gitlab.com/ee/topics/autodevops/requirements.html)
-- [ ] [Use pull-based deployments for improved Kubernetes management](https://docs.gitlab.com/ee/user/clusters/agent/)
-- [ ] [Set up protected environments](https://docs.gitlab.com/ee/ci/environments/protected_environments.html)
+```
 
-***
+### Работа с отчетами 📊
+```erlang
+%% Генерация файла с результатами голосования:
+sip_voting_server:write_report().
 
-# Editing this README
+%% Проверка файла отчета:
+docker exec <container_id> cat /app/voting_report.txt
 
-When you're ready to make this README your own, just edit this file and use the handy template below (or feel free to structure it however you want - this is just a starting point!). Thanks to [makeareadme.com](https://www.makeareadme.com/) for this template.
+%% Обращение к хэндлерам сервера:
+gen_server:call(sip_voting_server, get_results).
+gen_server:call(sip_voting_server, clear_data).
 
-## Suggestions for a good README
+```
 
-Every project is different, so consider which of these sections apply to yours. The sections used in the template are suggestions for most open source projects. Also keep in mind that while a README can be too long and detailed, too long is better than too short. If you think your README is too long, consider utilizing another form of documentation rather than cutting out information.
-
-## Name
-Choose a self-explaining name for your project.
-
-## Description
-Let people know what your project can do specifically. Provide context and add a link to any reference visitors might be unfamiliar with. A list of Features or a Background subsection can also be added here. If there are alternatives to your project, this is a good place to list differentiating factors.
-
-## Badges
-On some READMEs, you may see small images that convey metadata, such as whether or not all the tests are passing for the project. You can use Shields to add some to your README. Many services also have instructions for adding a badge.
-
-## Visuals
-Depending on what you are making, it can be a good idea to include screenshots or even a video (you'll frequently see GIFs rather than actual videos). Tools like ttygif can help, but check out Asciinema for a more sophisticated method.
-
-## Installation
-Within a particular ecosystem, there may be a common way of installing things, such as using Yarn, NuGet, or Homebrew. However, consider the possibility that whoever is reading your README is a novice and would like more guidance. Listing specific steps helps remove ambiguity and gets people to using your project as quickly as possible. If it only runs in a specific context like a particular programming language version or operating system or has dependencies that have to be installed manually, also add a Requirements subsection.
-
-## Usage
-Use examples liberally, and show the expected output if you can. It's helpful to have inline the smallest example of usage that you can demonstrate, while providing links to more sophisticated examples if they are too long to reasonably include in the README.
-
-## Support
-Tell people where they can go to for help. It can be any combination of an issue tracker, a chat room, an email address, etc.
-
-## Roadmap
-If you have ideas for releases in the future, it is a good idea to list them in the README.
-
-## Contributing
-State if you are open to contributions and what your requirements are for accepting them.
-
-For people who want to make changes to your project, it's helpful to have some documentation on how to get started. Perhaps there is a script that they should run or some environment variables that they need to set. Make these steps explicit. These instructions could also be useful to your future self.
-
-You can also document commands to lint the code or run tests. These steps help to ensure high code quality and reduce the likelihood that the changes inadvertently break something. Having instructions for running tests is especially helpful if it requires external setup, such as starting a Selenium server for testing in a browser.
-
-## Authors and acknowledgment
-Show your appreciation to those who have contributed to the project.
-
-## License
-For open source projects, say how it is licensed.
-
-## Project status
-If you have run out of energy or time for your project, put a note at the top of the README saying that development has slowed down or stopped completely. Someone may choose to fork your project or volunteer to step in as a maintainer or owner, allowing your project to keep going. You can also make an explicit request for maintainers.
+# README еще не доделан до конца
