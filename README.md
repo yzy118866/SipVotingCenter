@@ -28,8 +28,8 @@
 
 ### Настройка окружения
 
-1. В env на каждом узле:
-
+- В env на каждом узле:
+```bash
 NODE_IP=                                            # ip вашей машины
 NODE_NAME=                                          # имя вашего узла (atom)
 ERLANG_COOKIE=                                      # cookie для узлов (atom), у всех узлов должен быть одинаковым!
@@ -39,38 +39,42 @@ SYNC_NODES=                                         # все подключен�
 
 # пример правильной конфигурации:
 
-# NODE_IP=172.20.0.2
-# NODE_NAME=sip1
-# ERLANG_COOKIE=sip
-# MASTER_NODE='sip1@172.20.0.2'
-# OTHER_NODES='sip2@172.20.0.3', 'sip3@172.20.0.4'
-# SYNC_NODES='sip2@172.20.0.3', 'sip3@172.20.0.4'
+NODE_IP=172.20.0.2
+NODE_NAME=sip1
+ERLANG_COOKIE=sip
+MASTER_NODE='sip1@172.20.0.2'
+OTHER_NODES='sip2@172.20.0.3', 'sip3@172.20.0.4'
+SYNC_NODES='sip2@172.20.0.3', 'sip3@172.20.0.4'
+```
+- По окончанию настройки переименуйте из env в .env
 
-По окончанию настройки переименуйте из env в .env
 
-2. Настройте параметры голосования в priv/voting_config.json:
+### Настройте параметры голосования в priv/voting_config.json:
 
-# пример правильной конфигурации:
+- Пример правильной конфигурации:
+```json
 
 {
-  "vote_options": ["Msk", "Nsk", "Spb", "Ekt"],     # варианты голосования
-  "participant_mask": "4805",                       # маска
-  "report_file": "/app/voting_report.txt"           # путь для файла с результатами голосования (рекомендуется оставить по умолчанию)
+  "vote_options": ["Msk", "Nsk", "Spb", "Ekt"],
+  "participant_mask": "4805",
+  "report_file": "/app/voting_report.txt"
 }
+```
 
-3. Настройте фаервол на каждой машине для корректного соединения erlang узлов:
-
+### Настройте фаервол на каждой машине для корректного соединения erlang узлов:
+```bash
 sudo ufw allow 4369/tcp                             # разрешить EPMD порт
 sudo ufw allow 9000:9100/tcp                        # разрешить диапазон портов Erlang
-
+```
 ## Запуск системы 🚀
 
-В директории проекта:
-
-1. make build        # сборка docker образа (единожды)
-2. make container    # запуск контейнера
-3. make config       # инициализация конфигурации (внутри контейнера)
-4. make shell        # запуск erlang оболочки (внутри контейнера)
+- В директории проекта:
+```bash
+make build        # сборка docker образа (единожды)
+make container    # запуск контейнера
+make config       # инициализация конфигурации (внутри контейнера)
+make shell        # запуск erlang оболочки (внутри контейнера)
+```
 
 ### Eshell
 ```erlang
@@ -83,7 +87,6 @@ sudo ufw allow 9000:9100/tcp                        # разрешить диа�
 %% В случае падении одного из узлов
 
 sip_voting_app:restart().       %% перезапустить приложение (при восстановлении узла)
-
 ```
 
 ## Работа с SIP Voting System - Команды для тестирования
@@ -95,7 +98,6 @@ sip_voting_client:register_user(sip_voting_client_1, "sip:172.20.0.2:5060").
 
 %% Регистрация второго клиента (замените на свой ip):
 sip_voting_client:register_user(sip_voting_client_2, "sip:172.20.0.2:5060").
-
 ```
 
 ### Тестирование голосования 🗳️
@@ -117,7 +119,6 @@ sip_voting_client:send_vote(sip_voting_client_2, "sip:172.20.0.2:5060", "5807#Ns
 
 %% Пустое сообщение от sip_voting_client_2:
 {ok, 400, [{<<"error">>, [<<"Empty Message Body">>]}]}
-
 ```
 
 ### Работа с отчетами 📊
@@ -131,7 +132,6 @@ docker exec <container_id> cat /app/voting_report.txt
 %% Обращение к хэндлерам сервера:
 gen_server:call(sip_voting_server, get_results).
 gen_server:call(sip_voting_server, clear_data).
-
 ```
 
 # README еще не доделан до конца
