@@ -36,7 +36,13 @@ NODE_NAME=                                          # имя вашего узл
 ERLANG_COOKIE=                                      # cookie для узлов (atom), у всех узлов должен быть одинаковым!
 MASTER_NODE=                                        # адрес главного узла, указывайте в одинарных ковычках ''
 OTHER_NODES=                                        # резервные узлы, указывайте в одинарных ковычках каждый узел ''
-SYNC_NODES=                                         # все подключенные узлы, кроме вашего NODE_IP
+SYNC_NODES=                                         # все подключенные узлы, кроме вашего главного узла
+
+# Внимательно проверьте, что значения в этих полях совпадают на всех узлах, чтобы избежать ошибок!
+ERLANG_COOKIE
+MASTER_NODE
+OTHER_NODES
+SYNC_NODES
 
 # пример правильной конфигурации:
 
@@ -63,8 +69,10 @@ SYNC_NODES='sip2@172.20.0.3', 'sip3@172.20.0.4'
 
 ### Настройте фаервол на каждой машине для корректного соединения erlang узлов:
 ```bash
-sudo ufw allow 4369/tcp                             # разрешить EPMD порт
-sudo ufw allow 9000:9100/tcp                        # разрешить диапазон портов Erlang
+sudo ufw allow 4369/tcp
+sudo ufw allow 9000:9100/tcp
+sudo ufw allow 5060/tcp
+sudo ufw allow 5060/udp
 ```
 ## Запуск системы 🚀
 
@@ -91,6 +99,10 @@ rebar3 eunit
 %% В случае падении одного из узлов
 
 sip_voting_app:restart().       %% перезапустить приложение (при восстановлении узла)
+
+% Если необходимо удалить базу данных на узле для повторной установки
+
+mnesia:delete_schema([node() | nodes()]).
 ```
 
 ## Работа с SIP Voting System - Команды для тестирования
@@ -127,15 +139,20 @@ sip_voting_client:send_vote(sip_voting_client_2, "sip:172.20.0.2:5060", "5807#Ns
 
 ### Работа с отчетами 📊
 ```erlang
+sip_voting_db:get_all_voters().                     % Получить список голосовавших
+sip_voting_db:get_all_errors().                     % Получить список ошибок
+sip_voting_db:get_all_votes().                      % Получить список голосов
+sip_voting_db:get_error_count(Code).                % Получить количество определенной ошибки 400 | 403 | 404 | 483 | 500
+sip_voting_db:get_vote_count(Option).               % Получить количество определенного вариант голоса
+sip_voting_db:get_vote(User_id).                    % Получить вариант который выбрал голосовавший
+
 %% Генерация файла с результатами голосования:
 sip_voting_server:write_report().
 
-%% Проверка файла отчета:
-docker exec <container_id> cat /app/voting_report.txt
+%% Проверка файла отчета (внутри контейнера):
+cat /app/voting_report.txt
 
 %% Обращение к хэндлерам сервера:
-gen_server:call(sip_voting_server, get_results).
-gen_server:call(sip_voting_server, clear_data).
+gen_server:call(sip_voting_server, get_results).    % Получить результаты голосования в консоли и в виде файла
+gen_server:call(sip_voting_server, clear_data).     % Очистить базу данных
 ```
-
-# README еще не доделан до конца

@@ -93,16 +93,6 @@ init_error_counts() ->
 
 %% Transaction func
 
--spec get_vote(user_id()) -> vote_option() | undefined.
-get_vote(User_id) ->
-    F = fun() ->
-        case mnesia:read(vote, User_id) of
-            [] -> undefined;
-            [#vote{option = Option}] -> Option
-        end
-    end,
-    mnesia:activity(transaction, F).
-
 -spec add_vote(user_id(), vote_option()) -> vote_result().
 add_vote(User_id, Option) ->
     F = fun() ->
@@ -129,24 +119,24 @@ increment_vote_count(Option) ->
     end,
     mnesia:activity(transaction, F).
 
+%% Get transaction func
+
+-spec get_vote(user_id()) -> vote_option() | undefined.
+get_vote(User_id) ->
+    F = fun() ->
+        case mnesia:read(vote, User_id) of
+            [] -> undefined;
+            [#vote{option = Option}] -> Option
+        end
+    end,
+    mnesia:activity(transaction, F).
+
 -spec get_vote_count(vote_option()) -> integer().
 get_vote_count(Option) ->
     F = fun() ->
         case mnesia:read({vote_count, Option}) of
             [] -> 0;
             [#vote_count{count = Count}] -> Count
-        end
-    end,
-    mnesia:activity(transaction, F).
-
--spec log_error(error_code()) -> ok | {error, term()}.
-log_error(Code) ->
-    F = fun() ->
-        case mnesia:read({error_count, Code}) of
-            [] ->
-                mnesia:write(#error_count{code = Code, count = 1});
-            [#error_count{count = Count}] ->
-                mnesia:write(#error_count{code=Code, count=Count+1})
         end
     end,
     mnesia:activity(transaction, F).
@@ -185,6 +175,20 @@ get_all_voters() ->
         mnesia:foldl(fun(#vote{user_id = Id}, Acc) ->
                 [Id | Acc]
             end, [], vote)
+    end,
+    mnesia:activity(transaction, F).
+
+%% Help server func
+
+-spec log_error(error_code()) -> ok | {error, term()}.
+log_error(Code) ->
+    F = fun() ->
+        case mnesia:read({error_count, Code}) of
+            [] ->
+                mnesia:write(#error_count{code = Code, count = 1});
+            [#error_count{count = Count}] ->
+                mnesia:write(#error_count{code=Code, count=Count+1})
+        end
     end,
     mnesia:activity(transaction, F).
 

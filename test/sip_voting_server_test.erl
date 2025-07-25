@@ -29,59 +29,59 @@ server_test_() ->
 
 test_registration() ->
     ?assertEqual(
-     {ok, 407, []}, sip_voting_client:send_vote(sip_voting_client_1, "sip:172.20.0.1:5060", "4805#Nsk", [{get_meta}])
+     {ok, 407, []}, sip_voting_client:send_vote(sip_voting_client_1, "sip:172.17.0.1:5060", "4805#Nsk", [{get_meta}])
     ),
     ?assertEqual(
-     {ok, 200, []}, sip_voting_client:register_user(sip_voting_client_1, "sip:172.20.0.1:5060")
+     {ok, 200, []}, sip_voting_client:register_user(sip_voting_client_1, "sip:172.17.0.1:5060")
     ),
     ?assertEqual(
      {ok, 407, [{reason_phrase, <<"Proxy Authentication Required">>}]},
-     sip_voting_client:send_vote(sip_voting_client_2, "sip:172.20.0.1:5060", "4805#Nsk")
+     sip_voting_client:send_vote(sip_voting_client_2, "sip:172.17.0.1:5060", "4805#Nsk")
     ),
     ?assertEqual(
-     {ok, 200, []}, sip_voting_client:register_user(sip_voting_client_2, "sip:172.20.0.1:5060")
+     {ok, 200, []}, sip_voting_client:register_user(sip_voting_client_2, "sip:172.17.0.1:5060")
     ).
 
 test_first_client() ->
     ?assertEqual(
      {ok, 200, [{reason_phrase, <<"OK">>}]},
-     sip_voting_client:send_vote(sip_voting_client_1, "sip:172.20.0.1:5060", "4805#Nsk")
+     sip_voting_client:send_vote(sip_voting_client_1, "sip:172.17.0.1:5060", "4805#Nsk")
     ),
     ?assertEqual(
      {ok, 483, [{reason_phrase, <<"Too Many Hops">>}]},
-     sip_voting_client:send_vote(sip_voting_client_1, "sip:172.20.0.1:5060", "4805#Nsk")
+     sip_voting_client:send_vote(sip_voting_client_1, "sip:172.17.0.1:5060", "4805#Nsk")
     ),
     ?assertEqual(
      {ok, 404, [{reason_phrase, <<"Not Found">>}]},
-     sip_voting_client:send_vote(sip_voting_client_1, "sip:172.20.0.1:5060", "4805#Invalid")
+     sip_voting_client:send_vote(sip_voting_client_1, "sip:172.17.0.1:5060", "4805#Invalid")
     ),
     ?assertEqual(
      {ok, 403, [{reason_phrase, <<"Forbidden">>}]},
-     sip_voting_client:send_vote(sip_voting_client_1, "sip:172.20.0.1:5060", "5807#Nsk")
+     sip_voting_client:send_vote(sip_voting_client_1, "sip:172.17.0.1:5060", "5807#Nsk")
     ),
     ?assertEqual(
      {ok, 400, [{reason_phrase, <<"Bad Request">>}]},
-     sip_voting_client:send_vote(sip_voting_client_1, "sip:172.20.0.1:5060", "")
+     sip_voting_client:send_vote(sip_voting_client_1, "sip:172.17.0.1:5060", "")
     ).
 
 test_second_client() ->
     ?assertEqual(
      {ok, 200, [{<<"status">>, [<<"accepted">>]}]},
-     sip_voting_client:send_vote(sip_voting_client_2, "sip:172.20.0.1:5060", "4805#Nsk", [{get_meta, [<<"status">>]}])
+     sip_voting_client:send_vote(sip_voting_client_2, "sip:172.17.0.1:5060", "4805#Nsk", [{get_meta, [<<"status">>]}])
     ),
     ?assertEqual(
      {ok, 483, [{<<"error">>, [<<"Duplicate Vote">>]}]},
-     sip_voting_client:send_vote(sip_voting_client_2, "sip:172.20.0.1:5060", "4805#Nsk", [{get_meta, [<<"error">>]}])
+     sip_voting_client:send_vote(sip_voting_client_2, "sip:172.17.0.1:5060", "4805#Nsk", [{get_meta, [<<"error">>]}])
     ),
     ?assertEqual(
      {ok, 404, [{<<"error">>, [<<"Invalid Vote Option">>]}]},
-     sip_voting_client:send_vote(sip_voting_client_2, "sip:172.20.0.1:5060", "4805#Invalid", [{get_meta, [<<"error">>]}])
+     sip_voting_client:send_vote(sip_voting_client_2, "sip:172.17.0.1:5060", "4805#Invalid", [{get_meta, [<<"error">>]}])
     ),
     ?assertEqual(
      {ok, 403, [{<<"error">>, [<<"Invalid Participant Mask">>]}]},
-     sip_voting_client:send_vote(sip_voting_client_2, "sip:172.20.0.1:5060", "5807#Nsk", [{get_meta, [<<"error">>]}])
+     sip_voting_client:send_vote(sip_voting_client_2, "sip:172.17.0.1:5060", "5807#Nsk", [{get_meta, [<<"error">>]}])
     ),
     ?assertEqual(
      {ok, 400, [{<<"error">>, [<<"Empty Message Body">>]}]},
-     sip_voting_client:send_vote(sip_voting_client_2, "sip:172.20.0.1:5060", "", [{get_meta, [<<"error">>]}])
+     sip_voting_client:send_vote(sip_voting_client_2, "sip:172.17.0.1:5060", "", [{get_meta, [<<"error">>]}])
     ).
