@@ -11,7 +11,7 @@ test_start() ->
 test_stop(_) ->
     mnesia:stop(),
     mnesia:delete_schema([node()]),
-    %sip_voting_app:stop(),
+    sip_voting_app:stop(stop),
     ok.
 
 server_test_() ->

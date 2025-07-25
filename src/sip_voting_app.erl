@@ -23,9 +23,6 @@ start({takeover, _OtherNode}, _StartArgs) ->
 
 -spec stop(term()) -> ok.
 stop(_State) ->
-    nkservice:stop(sip_voting_server),
-    nkservice:stop(sip_voting_client_1),
-    nkservice:stop(sip_voting_client_2),
     ok.
 
 %% API
