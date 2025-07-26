@@ -46,12 +46,12 @@ SYNC_NODES
 
 # пример правильной конфигурации:
 
-NODE_IP=172.20.0.2
+NODE_IP=172.17.0.1
 NODE_NAME=sip1
 ERLANG_COOKIE=sip
-MASTER_NODE='sip1@172.20.0.2'
-OTHER_NODES='sip2@172.20.0.3', 'sip3@172.20.0.4'
-SYNC_NODES='sip2@172.20.0.3', 'sip3@172.20.0.4'
+MASTER_NODE='sip1@172.17.0.1'
+OTHER_NODES='sip2@172.17.0.2', 'sip3@172.17.0.3'
+SYNC_NODES='sip2@172.17.0.2', 'sip3@172.17.0.3'
 ```
 - По окончанию настройки переименуйте из env в .env
 
@@ -110,28 +110,28 @@ mnesia:delete_schema([node() | nodes()]).
 ### Регистрация клиентов 📝
 ```erlang
 %% Регистрация первого клиента (замените на свой ip):
-sip_voting_client:register_user(sip_voting_client_1, "sip:172.20.0.2:5060").
+sip_voting_client:register_user(sip_voting_client_1, "sip:172.17.0.1:5060").
 
 %% Регистрация второго клиента (замените на свой ip):
-sip_voting_client:register_user(sip_voting_client_2, "sip:172.20.0.2:5060").
+sip_voting_client:register_user(sip_voting_client_2, "sip:172.17.0.1:5060").
 ```
 
 ### Тестирование голосования 🗳️
 ```erlang
 %% Валидный голос от клиента 1 (замените на свой ip):
-sip_voting_client:send_vote(sip_voting_client_1, "sip:172.20.0.2:5060", "4805#Nsk", [{get_meta, [<<"status">>, <<"error">>]}]).
+sip_voting_client:send_vote(sip_voting_client_1, "sip:172.17.0.1:5060", "4805#Nsk", [{get_meta, [<<"status">>, <<"error">>]}]).
 
 %% Валидный голос от клиента 2 (замените на свой ip):
-sip_voting_client:send_vote(sip_voting_client_2, "sip:172.20.0.2:5060", "4805#Msk", [{get_meta, [<<"status">>, <<"error">>]}]).
+sip_voting_client:send_vote(sip_voting_client_2, "sip:172.17.0.1:5060", "4805#Msk", [{get_meta, [<<"status">>, <<"error">>]}]).
 
 %% Повторный голос от sip_voting_client_2 (замените на свой ip):
-sip_voting_client:send_vote(sip_voting_client_2, "sip:172.20.0.2:5060", "4805#Spb", [{get_meta, [<<"error">>]}]).
+sip_voting_client:send_vote(sip_voting_client_2, "sip:172.17.0.1:5060", "4805#Spb", [{get_meta, [<<"error">>]}]).
 
 %% Невалидный голос от sip_voting_client_2 (замените на свой ip):
-sip_voting_client:send_vote(sip_voting_client_2, "sip:172.20.0.2:5060", "4805#Invalid", [{get_meta, [<<"error">>]}]).
+sip_voting_client:send_vote(sip_voting_client_2, "sip:172.17.0.1:5060", "4805#Invalid", [{get_meta, [<<"error">>]}]).
 
 %% Невалидный ID от sip_voting_client_2 (замените на свой ip):
-sip_voting_client:send_vote(sip_voting_client_2, "sip:172.20.0.2:5060", "5807#Nsk", [{get_meta, [<<"error">>]}]).
+sip_voting_client:send_vote(sip_voting_client_2, "sip:172.17.0.1:5060", "5807#Nsk", [{get_meta, [<<"error">>]}]).
 
 %% Пустое сообщение от sip_voting_client_2:
 {ok, 400, [{<<"error">>, [<<"Empty Message Body">>]}]}
