@@ -100,9 +100,13 @@ rebar3 eunit
 
 sip_voting_app:restart().       %% перезапустить приложение (при восстановлении узла)
 
-% Если необходимо удалить базу данных на узле для повторной установки
+%% Если необходимо удалить базу данных на узле для повторной установки
 
 mnesia:delete_schema([node() | nodes()]).
+
+%% Проверить базу данных
+
+mnesia:system_info().
 ```
 
 ## Работа с SIP Voting System - Команды для тестирования
@@ -134,7 +138,7 @@ sip_voting_client:send_vote(sip_voting_client_2, "sip:172.17.0.1:5060", "4805#In
 sip_voting_client:send_vote(sip_voting_client_2, "sip:172.17.0.1:5060", "5807#Nsk", [{get_meta, [<<"error">>]}]).
 
 %% Пустое сообщение от sip_voting_client_2:
-{ok, 400, [{<<"error">>, [<<"Empty Message Body">>]}]}
+sip_voting_client:send_vote(sip_voting_client_1, "sip:172.17.0.1:5060", "", [{get_meta, [<<"status">>, <<"error">>]}]).
 ```
 
 ### Работа с отчетами 📊

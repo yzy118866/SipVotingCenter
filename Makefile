@@ -23,7 +23,7 @@ config/sys.config: .env
 	@echo "[{kernel," > $@
 	@echo "  [{distributed, [{sip_voting_app, 5000, [${MASTER_NODE}, {${OTHER_NODES}}]}]}," >> $@
 	@echo "   {sync_nodes_optional, [${SYNC_NODES}]}," >> $@
-	@echo "   {sync_nodes_timeout, 20000}" >> $@
+	@echo "   {sync_nodes_timeout, 10000}" >> $@
 	@echo "  ]" >> $@
 	@echo "}]." >> $@
 	@echo "Generated config/sys.config"
